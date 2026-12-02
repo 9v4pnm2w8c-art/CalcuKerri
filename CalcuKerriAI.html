@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>CalcuKerri + AI</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+  :root {
+    --bg-color: #8c8c8c;
+    --calc-bg: #c4c4c4;
+    --calc-border: #1a1a1a;
+    --head-bg: #c4c4c4;
+    --muzzle-bg: #fff;
+    --ear-inner: #ffb6c1;
+    --cheek-color: #ffb6c1;
+    --display-bg: #4a4a4a;
+    --display-text: #fff;
+    --btn-bg: #fff;
+    --btn-text: #1a1a1a;
+    --btn-shadow: #999;
+    --tail-bg: #c4c4c4;
+    --paw-pad: #ffb6c1;
+    --line-color: #1a1a1a;
+    
+    --menu-bg: #ffffff;
+    --menu-text: #1a1a1a;
+    --menu-btn-bg: #f0f0f0;
+    --menu-btn-border: #1a1a1a;
+
+    --chat-bg: #f7f7f7;
+    --chat-msg-user: #1a1a1a;
+    --chat-msg-user-text: #fff;
+    --chat-msg-ai: #e0e0e0;
+    --chat-msg-ai-text: #1a1a1a;
+    --chat-input-bg: #fff;
+  }
+
+  body.bengal-theme {
+    --bg-color: #1a1a1a;
+    --calc-bg: #c98b4b;
+    --calc-border: #0a0a0a;
+    --head-bg: #c98b4b;
+    --muzzle-bg: #f5deb3;
+    --ear-inner: #5a3a1a;
+    --cheek-color: #8a5a2a;
+    --display-bg: #0a0a0a;
+    --display-text: #ffb347;
+    --btn-bg: #2a1a0a;
+    --btn-text: #ffb347;
+    --btn-shadow: #0a0a0a;
+    --tail-bg: #c98b4b;
+    --paw-pad: #2a1a0a;
+    --line-color: #0a0a0a;
+    
+    --menu-bg: #c98b4b;
+    --menu-text: #1a1a1a;
+    --menu-btn-bg: #2a1a0a;
+    --menu-btn-border: #0a0a0a;
+
+    --chat-bg: #1a1a1a;
+    --chat-msg-user: #ffb347;
+    --chat-msg-user-text: #1a1a1a;
+    --chat-msg-ai: #2a1a0a;
+    --chat-msg-ai-text: #ffb347;
+    --chat-input-bg: #2a1a0a;
+  }
+
+  * { 
+    box-sizing: border-box; margin: 0; padding: 0; 
+    user-select: none !important; -webkit-user-select: none !important;
+    -webkit-touch-callout: none !important; -webkit-tap-highlight-color: transparent !important;
+    outline: none !important; touch-action: manipulation;
+  }
+  
+  body {
+    font-family: 'Nunito', sans-serif;
+    background-color: var(--bg-color);
+    height: 100vh; height: 100dvh;
+    display: flex; justify-content: center; align-items: center;
+    overflow: hidden; transition: background-color 0.3s;
+    position: fixed; width: 100%; top: 0; left: 0;
+    color: var(--menu-text);
+  }
+
+  input, textarea { user-select: text !important; -webkit-user-select: text !important; }
+
+  /* --- СИСТЕМА ЭКРАНОВ --- */
+  .screen {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    display: none; flex-direction: column; overflow: hidden; 
+    background-color: var(--menu-bg);
+  }
+  
+  .screen.active {
+    display: flex; animation: fadeIn 0.4s ease forwards;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.98); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* --- ЭКРАН ПРИВЕТСТВИЯ --- */
+  #splashScreen {
+    background-color: #f7f7f7;
+    background-image: radial-gradient(#d4d4d4 1px, transparent 1px);
+    background-size: 20px 20px;
+    padding: 40px 25px; overflow-y: auto; z-index: 1000;
+  }
+
+  .creator-tag {
+    font-size: 0.8rem; font-weight: 900; color: #1a1a1a;
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px;
+  }
+
+  .pre-title {
+    font-size: 1.2rem; font-weight: 900; color: #1a1a1a;
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
+  }
+
+  .main-title {
+    font-size: 2.6rem; font-weight: 900; color: #1a1a1a;
+    line-height: 1.1; margin-bottom: 20px;
+    text-transform: uppercase; letter-spacing: -1px;
+  }
+
+  .main-title span {
+    background-color: #1a1a1a; color: #fff;
+    padding: 0 10px; border-radius: 8px;
+    display: inline-block; margin-top: 5px;
+  }
+
+  .subtitle {
+    font-size: 1rem; color: #555; line-height: 1.4;
+    margin-bottom: 40px; max-width: 95%;
+  }
+
+  .center-dark-block {
+    flex: 1;
+    background: linear-gradient(180deg, #1a1a1a 0%, #333 100%);
+    border-radius: 20px; margin-bottom: 30px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    display: flex; align-items: center; justify-content: center;
+    color: #888; font-size: 0.9rem; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    min-height: 150px;
+  }
+
+  .bottom-action { display: flex; flex-direction: column; align-items: center; }
+
+  .start-btn {
+    background: #1a1a1a; color: #fff; width: 100%;
+    padding: 18px; border-radius: 12px; font-size: 1.2rem;
+    font-weight: 900; border: none; cursor: pointer;
+    margin-bottom: 15px; box-shadow: 0 5px 0 #555;
+    transition: transform 0.1s, box-shadow 0.1s;
+    text-align: center;
+  }
+  
+  .start-btn:active { transform: translateY(5px); box-shadow: 0 0 0 #555; }
+
+  .how-it-works-btn {
+    font-size: 1rem; color: #1a1a1a; font-weight: 700;
+    cursor: pointer; text-decoration: underline;
+    background: none; border: none; font-family: inherit; padding: 10px;
+  }
+
+  /* --- ЭКРАН ЗАГРУЗКИ --- */
+  #loadingScreen {
+    background-color: #1a1a1a; z-index: 999;
+    display: none; justify-content: center; align-items: center;
+  }
+  #loadingScreen.active { display: flex; }
+
+  .loading-text { font-size: 2rem; font-weight: 900; color: #ffb347; letter-spacing: 2px; }
+  .loading-dots::after { content: ''; animation: dots 1.5s steps(4, end) infinite; }
+  @keyframes dots {
+    0%, 20% { content: ''; } 40% { content: '.'; } 60% { content: '..'; } 80%, 100% { content: '...'; }
+  }
+
+  /* --- ОСНОВНОЙ КАЛЬКУЛЯТОР --- */
+  #mainApp {
+    background-color: var(--bg-color);
+    justify-content: center; align-items: center;
+  }
+
+  .cat-calc-container {
+    position: relative; width: 95%; max-width: 400px; height: 92%; max-height: 820px;
+    display: flex; flex-direction: column;
+  }
+
+  .tail {
+    position: absolute; bottom: -45px; left: 50%; transform: translateX(-50%);
+    width: 46px; height: 80px; background-color: var(--tail-bg);
+    border: 5px solid var(--calc-border); border-radius: 20px; z-index: 0;
+    transition: all 0.3s; pointer-events: none;
+  }
+  .tail::after {
+    content: ''; position: absolute; bottom: 0; left: -5px; 
+    width: calc(100% + 10px); height: 25px; background-color: var(--muzzle-bg);
+    border-radius: 0 0 20px 20px; border-top: 5px solid var(--calc-border);
+  }
+
+  .body-frame {
+    position: relative; flex: 1; background-color: var(--calc-bg);
+    border: 5px solid var(--calc-border); border-radius: 30px; z-index: 1;
+    display: flex; flex-direction: column; padding: 15px; margin-top: 60px; transition: all 0.3s;
+  }
+
+  .head {
+    position: absolute; top: -60px; left: -5px; right: -5px; height: 120px;
+    background-color: var(--head-bg); border: 5px solid var(--calc-border);
+    border-radius: 50px 50px 20px 20px; z-index: 2; cursor: pointer; transition: all 0.3s;
+  }
+
+  .ear {
+    position: absolute; top: -25px; width: 50px; height: 45px;
+    background-color: var(--head-bg); border: 5px solid var(--calc-border);
+    border-radius: 30px 30px 0 0; z-index: 1; transition: transform 0.2s, background-color 0.3s;
+  }
+  .ear::after {
+    content: ''; position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%);
+    width: 25px; height: 22px; background-color: var(--ear-inner);
+    border-radius: 15px 15px 0 0; transition: background-color 0.3s;
+  }
+  .ear.left { left: 20px; transform: rotate(-15deg); }
+  .ear.right { right: 20px; transform: rotate(15deg); }
+
+  .muzzle {
+    position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%);
+    width: 85%; height: 80px; background-color: var(--muzzle-bg);
+    border: 5px solid var(--calc-border); border-bottom: none;
+    border-radius: 45px 45px 0 0; display: flex; flex-direction: column;
+    align-items: center; z-index: 2; transition: all 0.3s;
+  }
+
+  .eyes-container {
+    position: absolute; top: 15px; width: 100%; display: flex;
+    justify-content: center; gap: 40px; z-index: 3;
+  }
+  .eye-wrapper {
+    position: relative; width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .eye-closed {
+    position: absolute; width: 24px; height: 12px;
+    border-bottom: 4px solid var(--line-color); border-radius: 50%; transition: opacity 0.1s; opacity: 1;
+  }
+  .eye-open {
+    position: absolute; width: 22px; height: 22px; background: #fff;
+    border: 3px solid var(--calc-border); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.1s; opacity: 0;
+  }
+  .eye-open::after { content: ''; width: 10px; height: 12px; background: #2a2a2a; border-radius: 50%; }
+
+  .cat-eyes-open .eye-closed { opacity: 0; }
+  .cat-eyes-open .eye-open { opacity: 1; }
+  .cat-eyes-open .ear.left { transform: rotate(-25deg) translateY(-4px); }
+  .cat-eyes-open .ear.right { transform: rotate(25deg) translateY(-4px); }
+
+  .cheeks { display: flex; gap: 65px; position: absolute; top: 35px; }
+  .cheek {
+    width: 30px; height: 18px; background-color: var(--cheek-color);
+    border-radius: 50%; position: relative; transition: all 0.3s;
+  }
+  .cheek::after {
+    content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 4px; height: 4px; background: #1a1a1a; border-radius: 50%;
+    box-shadow: -6px 0 0 #1a1a1a, 6px 0 0 #1a1a1a, 0 -4px 0 #1a1a1a, 0 4px 0 #1a1a1a;
+  }
+
+  .nose-mouth {
+    display: flex; flex-direction: column; align-items: center;
+    position: absolute; bottom: 15px; transition: transform 0.1s;
+  }
+  .cat-eyes-open .nose-mouth { transform: scale(1.2) translateY(-2px); }
+  .nose { width: 14px; height: 10px; background-color: var(--line-color); border-radius: 0 0 10px 10px; }
+  .mouth-line { display: flex; gap: 6px; margin-top: -2px; }
+  .mouth-line span {
+    width: 14px; height: 8px; border-bottom: 4px solid var(--line-color); border-radius: 50%; transition: height 0.1s;
+  }
+  .cat-eyes-open .mouth-line span {
+    height: 14px; border-bottom: none; border-top: 4px solid var(--line-color); border-radius: 0 0 50% 50%;
+  }
+
+  .whiskers {
+    position: absolute; top: 35px; width: 100%; display: flex;
+    justify-content: space-between; padding: 0 15px; pointer-events: none;
+  }
+  .whiskers div { display: flex; flex-direction: column; gap: 6px; }
+  .whiskers span { width: 25px; height: 3px; background: var(--line-color); border-radius: 2px; }
+  .whiskers .left span { transform: rotate(10deg); }
+  .whiskers .right span { transform: rotate(-10deg); }
+
+  .display {
+    background-color: var(--display-bg); color: var(--display-text);
+    border: 5px solid var(--calc-border); border-radius: 15px;
+    padding: 10px 15px; font-size: 2.8rem; text-align: right; font-weight: 900;
+    height: 90px; display: flex; align-items: center; justify-content: flex-end;
+    margin-top: 40px; z-index: 3; transition: all 0.3s; font-family: monospace;
+    overflow: hidden; cursor: pointer;
+  }
+
+  .keys {
+    flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, 1fr);
+    gap: 8px; margin-top: 15px; z-index: 3;
+  }
+
+  button {
+    background-color: var(--btn-bg); color: var(--btn-text);
+    border: 4px solid var(--calc-border); border-radius: 15px;
+    font-size: 1.8rem; font-weight: 900; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 0 var(--btn-shadow);
+    transition: transform 0.05s, box-shadow 0.05s, background-color 0.3s, color 0.3s;
+    font-family: inherit; position: relative;
+  }
+
+  button:active { transform: translateY(4px); box-shadow: 0 0 0 var(--btn-shadow); }
+  .btn-eq { grid-column: span 2; }
+
+  .side-paw {
+    position: absolute; width: 70px; height: 60px; background-color: var(--muzzle-bg);
+    border: 5px solid var(--calc-border); border-radius: 50%; z-index: 0;
+    transition: all 0.3s; top: 120px; pointer-events: none;
+  }
+  .side-paw::before, .side-paw::after {
+    content: ''; position: absolute; width: 20px; height: 25px; background-color: var(--muzzle-bg);
+    border: 5px solid var(--calc-border); border-radius: 50%; top: -12px; transition: all 0.3s;
+  }
+  .side-paw .pad {
+    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    width: 30px; height: 25px; background-color: var(--paw-pad); border-radius: 50% 50% 40% 40%;
+  }
+  .paw-left { left: -40px; transform: rotate(-30deg); }
+  .paw-left::before { left: 2px; transform: rotate(-30deg); }
+  .paw-left::after { right: 2px; transform: rotate(30deg); }
+  .paw-right { right: -40px; transform: rotate(30deg); }
+  .paw-right::before { left: 2px; transform: rotate(-30deg); }
+  .paw-right::after { right: 2px; transform: rotate(30deg); }
+
+  .bottom-paw {
+    position: absolute; bottom: -25px; width: 70px; height: 50px; background-color: var(--muzzle-bg);
+    border: 5px solid var(--calc-border); border-radius: 20px 20px 50px 50px; z-index: 0;
+    transition: all 0.3s; pointer-events: none;
+  }
+  .bottom-paw::before, .bottom-paw::after {
+    content: ''; position: absolute; width: 4px; height: 10px; background: var(--calc-border); border-radius: 2px; top: 10px;
+  }
+  .bottom-paw::before { left: 15px; box-shadow: 8px 0 0 var(--calc-border), 16px 0 0 var(--calc-border); }
+  .bottom-paw::after { right: 15px; box-shadow: -8px 0 0 var(--calc-border), -16px 0 0 var(--calc-border); }
+  .bottom-paw.left { left: 20px; }
+  .bottom-paw.right { right: 20px; }
+
+  /* --- МЕНЮ (ПОВЕРХ ВСЕГО) --- */
+  .menu-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: center;
+    z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+
+  .menu-overlay.active { opacity: 1; pointer-events: all; }
+
+  .menu-content {
+    background-color: var(--menu-bg); border: 5px solid var(--calc-border);
+    border-radius: 25px; width: 85%; max-width: 320px; padding: 25px;
+    text-align: center; position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    transform: scale(0.8); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.3s; overflow: hidden;
+  }
+
+  body.bengal-theme .menu-content {
+    background-image: 
+      radial-gradient(circle at 15% 20%, #8a5a2a 8%, transparent 9%),
+      radial-gradient(circle at 80% 15%, #8a5a2a 6%, transparent 7%),
+      radial-gradient(circle at 25% 80%, #8a5a2a 10%, transparent 11%),
+      radial-gradient(circle at 70% 70%, #8a5a2a 7%, transparent 8%),
+      radial-gradient(circle at 50% 50%, #8a5a2a 5%, transparent 6%);
+    background-size: 150px 150px;
+  }
+
+  .menu-overlay.active .menu-content { transform: scale(1); }
+
+  .menu-title {
+    font-size: 1.4rem; font-weight: 900; color: var(--menu-text);
+    margin-bottom: 25px; text-transform: uppercase; letter-spacing: 1px;
+    text-shadow: 2px 2px 0 rgba(255,255,255,0.2);
+    padding-right: 45px; padding-left: 5px; text-align: left; line-height: 1.2;
+  }
+  body.bengal-theme .menu-title { color: #1a1a1a; text-shadow: none; }
+
+  .close-btn {
+    position: absolute; top: 15px; right: 15px; width: 40px; height: 40px;
+    background-color: var(--menu-btn-bg); border: 3px solid var(--calc-border);
+    border-radius: 50%; font-size: 1.5rem; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--btn-text); box-shadow: 0 3px 0 var(--btn-shadow);
+    transition: transform 0.1s, box-shadow 0.1s, background-color 0.3s, color 0.3s;
+    font-family: inherit; font-weight: 900; z-index: 10;
+  }
+  .close-btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--btn-shadow); }
+
+  .menu-section { margin-bottom: 20px; }
+  .menu-section-title {
+    font-size: 0.9rem; color: var(--menu-text); opacity: 0.8; margin-bottom: 10px; text-align: left; padding-left: 5px;
+  }
+  
+  .theme-options, .sound-options, .display-menu-options { display: flex; flex-direction: column; gap: 12px; }
+  
+  .theme-btn, .sound-btn, .display-menu-btn {
+    padding: 15px; border-radius: 15px; font-size: 1.2rem; font-weight: 900;
+    cursor: pointer; border: 4px solid var(--calc-border);
+    box-shadow: 0 5px 0 var(--btn-shadow);
+    transition: transform 0.1s, box-shadow 0.1s, opacity 0.3s, background-color 0.3s;
+    font-family: inherit; display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .theme-btn:active, .sound-btn:active, .display-menu-btn:active { transform: translateY(5px); box-shadow: 0 0 0 var(--btn-shadow); }
+
+  .theme-btn.white-theme { background-color: #fff; color: #1a1a1a; }
+  .theme-btn.bengal-theme-btn { background-color: #2a1a0a; color: #ffb347; }
+  .theme-btn::before { content: '🐾'; font-size: 1.2rem; }
+
+  .sound-btn, .display-menu-btn { background-color: var(--menu-btn-bg); color: var(--btn-text); }
+  .sound-btn.off { background-color: #ff4d4d; color: #fff; border-color: #cc0000; }
+  .sound-btn::before { content: '🔊'; font-size: 1.2rem; }
+  .sound-btn.off::before { content: '🔇'; }
+
+  /* --- ТОСТ --- */
+  #custom-toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: rgba(0,0,0,0.85); color: #fff; padding: 12px 24px;
+    border-radius: 25px; font-size: 1rem; font-weight: bold;
+    opacity: 0; transition: opacity 0.3s, transform 0.3s; z-index: 2000;
+    pointer-events: none; border: 2px solid #fff;
+  }
+  #custom-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* --- ЭКРАН AI ЧАТА --- */
+  #aiScreen {
+    background-color: var(--chat-bg);
+    z-index: 500;
+  }
+
+  .ai-header {
+    padding: 20px;
+    background: var(--menu-bg);
+    border-bottom: 3px solid var(--calc-border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: max(20px, env(safe-area-inset-top));
+  }
+
+  .ai-header h2 { font-size: 1.4rem; font-weight: 900; color: var(--menu-text); text-transform: uppercase; }
+
+  .back-btn {
+    background: none; border: none; font-size: 1.5rem;
+    color: var(--menu-text); cursor: pointer; padding: 5px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .settings-panel { padding: 15px 20px; background: var(--menu-bg); border-bottom: 2px solid var(--calc-border); }
+  .key-input-group { display: flex; gap: 10px; margin-bottom: 10px; }
+  .key-input-group input {
+    flex: 1; padding: 12px; border-radius: 10px; border: 2px solid var(--calc-border);
+    background: var(--chat-input-bg); color: var(--menu-text); font-size: 1rem; font-family: inherit;
+  }
+  .key-input-group button {
+    padding: 0 15px; border-radius: 10px; font-size: 1rem; font-weight: 700;
+    border: 2px solid var(--calc-border); background: var(--btn-bg); color: var(--btn-text); box-shadow: none;
+  }
+  .key-actions { display: flex; gap: 10px; }
+  .key-actions button {
+    flex: 1; padding: 10px; border-radius: 10px; font-size: 0.9rem; font-weight: 700;
+    border: 2px solid var(--calc-border); background: var(--menu-btn-bg); color: var(--menu-text); box-shadow: none;
+  }
+  .key-actions button.danger { background: #ff4d4d; color: #fff; border-color: #cc0000; }
+
+  .chat-container {
+    flex: 1; overflow-y: auto; padding: 20px;
+    display: flex; flex-direction: column; gap: 15px; scroll-behavior: smooth;
+  }
+
+  .message {
+    max-width: 85%; padding: 12px 16px; border-radius: 20px;
+    font-size: 1rem; line-height: 1.4; word-wrap: break-word;
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .message.user {
+    align-self: flex-end; background: var(--chat-msg-user);
+    color: var(--chat-msg-user-text); border-bottom-right-radius: 4px;
+  }
+
+  .message.ai {
+    align-self: flex-start; background: var(--chat-msg-ai);
+    color: var(--chat-msg-ai-text); border-bottom-left-radius: 4px;
+  }
+
+  .message.loading {
+    align-self: flex-start; background: var(--chat-msg-ai);
+    color: var(--chat-msg-ai-text); font-style: italic;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(10px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .chat-input-area {
+    padding: 15px; padding-bottom: max(15px, env(safe-area-inset-bottom));
+    background: var(--menu-bg); border-top: 3px solid var(--calc-border);
+    display: flex; gap: 10px;
+  }
+
+  .chat-input-area input {
+    flex: 1; padding: 15px; border-radius: 25px;
+    border: 2px solid var(--calc-border);
+    background: var(--chat-input-bg); color: var(--menu-text);
+    font-size: 1rem; font-family: inherit;
+  }
+
+  .chat-input-area button {
+    width: 50px; height: 50px; border-radius: 50%;
+    border: 2px solid var(--calc-border);
+    background: var(--chat-msg-user); color: var(--chat-msg-user-text);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; box-shadow: none;
+  }
+  .chat-input-area button:active { transform: scale(0.95); }
+</style>
+</head>
+<body>
+
+  <!-- ЭКРАН ПРИВЕТСТВИЯ -->
+  <div class="screen active" id="splashScreen">
+    <div class="creator-tag">Создано @z4vrora</div>
+    <div class="pre-title">CalcuKerri</div>
+    <div class="main-title">Добро пожаловать в<br><span>CalcuKerri</span></div>
+    <div class="subtitle">Быстрый и удобный калькулятор для повседневных расчётов, учёбы и работы.</div>
+    
+    <div class="center-dark-block">AI Интеграция</div>
+
+    <div class="bottom-action">
+      <button class="start-btn" onclick="startApp()">Начать работу</button>
+      <button class="how-it-works-btn" onclick="openAIScreen()">Искусственный интеллект</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН ЗАГРУЗКИ -->
+  <div class="screen" id="loadingScreen">
+    <div class="loading-text">Загрузка<span class="loading-dots"></span></div>
+  </div>
+
+  <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ -->
+  <div class="screen" id="mainApp">
+    <div class="cat-calc-container" id="catCalc">
+      <div class="tail"></div>
+      <div class="side-paw paw-left"><div class="pad"></div></div>
+      <div class="side-paw paw-right"><div class="pad"></div></div>
+      <div class="bottom-paw left"></div>
+      <div class="bottom-paw right"></div>
+
+      <div class="body-frame">
+        <div class="head" onclick="catMeow()">
+          <div class="ear left"></div>
+          <div class="ear right"></div>
+          <div class="muzzle">
+            <div class="whiskers">
+              <div class="left"><span></span><span></span></div>
+              <div class="right"><span></span><span></span></div>
+            </div>
+            <div class="eyes-container">
+              <div class="eye-wrapper"><div class="eye-closed"></div><div class="eye-open"></div></div>
+              <div class="eye-wrapper"><div class="eye-closed"></div><div class="eye-open"></div></div>
+            </div>
+            <div class="cheeks"><div class="cheek"></div><div class="cheek"></div></div>
+            <div class="nose-mouth"><div class="nose"></div><div class="mouth-line"><span></span><span></span></div></div>
+          </div>
+        </div>
+
+        <div class="display" id="display" 
+             onmousedown="startDisplayHold()" 
+             onmouseup="cancelDisplayHold()" 
+             onmouseleave="cancelDisplayHold()" 
+             ontouchstart="startDisplayHold(event)" 
+             ontouchend="cancelDisplayHold(event)">0</div>
+
+        <div class="keys">
+          <button onclick="clearDisplay()">C</button>
+          <button onclick="appendOperator('/')">÷</button>
+          <button onclick="toggleSign()">+/-</button>
+          <button onclick="appendRoot()">√</button>
+          
+          <button onclick="appendNumber('7')">7</button>
+          <button onclick="appendNumber('8')">8</button>
+          <button onclick="appendNumber('9')">9</button>
+          <button onclick="appendOperator('*')">*</button>
+          
+          <button onclick="appendNumber('4')">4</button>
+          <button onclick="appendNumber('5')">5</button>
+          <button onclick="appendNumber('6')">6</button>
+          <button onclick="appendOperator('-')">-</button>
+          
+          <button onclick="appendNumber('1')">1</button>
+          <button onclick="appendNumber('2')">2</button>
+          <button onclick="appendNumber('3')">3</button>
+          <button onclick="appendOperator('+')">+</button>
+          
+          <button onclick="appendNumber('0')">0</button>
+          <button onclick="appendNumber('.')">.</button>
+          <button class="btn-eq" id="btn-eq" 
+                  onmousedown="startHold()" 
+                  onmouseup="cancelHold()" 
+                  onmouseleave="cancelHold()" 
+                  ontouchstart="startHold(event)" 
+                  ontouchend="cancelHold(event)">=</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН AI ЧАТА -->
+  <div class="screen" id="aiScreen">
+    <div class="ai-header">
+      <h2>AI</h2>
+      <button class="back-btn" onclick="closeAIScreen()">✕</button>
+    </div>
+
+    <div class="settings-panel">
+      <div class="key-input-group">
+        <input type="password" id="apiKeyInput" placeholder="OpenRouter API Key">
+        <button onclick="togglePasswordVisibility()" id="togglePassBtn">👁️</button>
+      </div>
+      <div class="key-actions">
+        <button onclick="saveApiKey()">Сохранить</button>
+        <button class="danger" onclick="deleteApiKey()">Удалить ключ</button>
+      </div>
+    </div>
+
+    <div class="chat-container" id="chatContainer">
+      <!-- Сообщения здесь -->
+    </div>
+
+    <div class="chat-input-area">
+      <input type="text" id="chatInput" placeholder="Спросите что-нибудь..." onkeypress="handleKeyPress(event)">
+      <button onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+  <!-- МЕНЮ НАСТРОЕК -->
+  <div class="menu-overlay" id="mainMenu">
+    <div class="menu-content">
+      <div class="close-btn" onclick="closeMenu('mainMenu')">X</div>
+      <div class="menu-title">Настройки</div>
+      <div class="menu-section">
+        <div class="menu-section-title">Выбор темы</div>
+        <div class="theme-options">
+          <div class="theme-btn white-theme" onclick="setTheme('white')">Нежный котик</div>
+          <div class="theme-btn bengal-theme-btn" onclick="setTheme('bengal')">Бенгал</div>
+        </div>
+      </div>
+      <div class="menu-section">
+        <div class="menu-section-title">Настройки звука</div>
+        <div class="sound-options">
+          <div class="sound-btn" id="soundToggleBtn" onclick="toggleSound()">Выключить звук</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МЕНЮ ТЕКСТА -->
+  <div class="menu-overlay" id="displayMenu">
+    <div class="menu-content">
+      <div class="close-btn" onclick="closeMenu('displayMenu')">X</div>
+      <div class="menu-title">Текст</div>
+      <div class="display-menu-options">
+        <div class="display-menu-btn" onclick="pasteFromClipboard()">📋 Вставить</div>
+        <div class="display-menu-btn" onclick="copyToClipboard()">📄 Скопировать</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="custom-toast"></div>
+
+<script>
+  // --- ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ ---
+  function switchScreen(screenId) {
+    document.querySelectorAll('.screen').forEach(el => {
+      el.classList.remove('active');
+    });
+    document.getElementById(screenId).classList.add('active');
+  }
+
+  function startApp() {
+    playClick();
+    switchScreen('loadingScreen');
+    setTimeout(() => {
+      switchScreen('mainApp');
+    }, 3000);
+  }
+
+  function openAIScreen() {
+    playClick();
+    loadApiKeyToInput();
+    switchScreen('aiScreen');
+    setTimeout(() => {
+      const chat = document.getElementById('chatContainer');
+      chat.scrollTop = chat.scrollHeight;
+    }, 100);
+  }
+
+  function closeAIScreen() {
+    playClick();
+    switchScreen('splashScreen');
+  }
+
+  // --- ЛОГИКА AI ЧАТА ---
+  const API_URL = 'https://openrouter.ai/api/v1/chat/completions';
+  const MODEL_ID = 'openrouter/free';
+  let chatHistory = [];
+  const chatContainer = document.getElementById('chatContainer');
+
+  function loadApiKeyToInput() {
+    const key = localStorage.getItem('openrouter_api_key');
+    if (key) {
+      document.getElementById('apiKeyInput').value = key;
+    } else {
+      document.getElementById('apiKeyInput').value = '';
+    }
+  }
+
+  function togglePasswordVisibility() {
+    playClick();
+    const input = document.getElementById('apiKeyInput');
+    const btn = document.getElementById('togglePassBtn');
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.textContent = '🙈';
+    } else {
+      input.type = 'password';
+      btn.textContent = '👁️';
+    }
+  }
+
+  function saveApiKey() {
+    playClick();
+    const key = document.getElementById('apiKeyInput').value.replace(/\s+/g, '');
+    if (key) {
+      localStorage.setItem('openrouter_api_key', key);
+      document.getElementById('apiKeyInput').value = key;
+      showToast('Ключ сохранен!');
+    } else {
+      showToast('Введите ключ');
+    }
+  }
+
+  function deleteApiKey() {
+    playClick();
+    localStorage.removeItem('openrouter_api_key');
+    document.getElementById('apiKeyInput').value = '';
+    showToast('Ключ удален');
+  }
+
+  function addMessage(text, sender) {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `message ${sender}`;
+    msgDiv.textContent = text;
+    chatContainer.appendChild(msgDiv);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+    return msgDiv;
+  }
+
+  function handleKeyPress(e) {
+    if (e.key === 'Enter') {
+      sendMessage();
+    }
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const apiKey = (localStorage.getItem('openrouter_api_key') || document.getElementById('apiKeyInput').value).replace(/\s+/g, '');
+    if (!apiKey) {
+      showToast('Введите API ключ!');
+      return;
+    }
+
+    playClick();
+    input.value = '';
+    
+    addMessage(text, 'user');
+    chatHistory.push({ role: 'user', content: text });
+
+    const loadingMsg = addMessage('Думает...', 'loading');
+
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`,
+          'HTTP-Referer': 'https://calcu-kerri.app',
+          'X-Title': 'CalcuKerri'
+        },
+        body: JSON.stringify({
+          model: MODEL_ID,
+          messages: chatHistory,
+          stream: false
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error?.message || 'Ошибка API');
+      }
+
+      const aiReply = data.choices[0].message.content;
+      
+      loadingMsg.remove();
+      
+      addMessage(aiReply, 'ai');
+      chatHistory.push({ role: 'assistant', content: aiReply });
+
+    } catch (error) {
+      loadingMsg.remove();
+      addMessage(`Ошибка: ${error.message}`, 'ai');
+      console.error(error);
+    }
+  }
+
+  // --- ОСТАЛЬНАЯ ЛОГИКА (КАЛЬКУЛЯТОР) ---
+  document.addEventListener('selectstart', function(e) { if(e.target.tagName !== 'INPUT') e.preventDefault(); });
+  document.addEventListener('contextmenu', function(e) { if(e.target.tagName !== 'INPUT') e.preventDefault(); });
+
+  let isSoundOn = true;
+  let currentInput = '0';
+  let shouldResetDisplay = false;
+  const displayEl = document.getElementById('display');
+
+  function updateDisplay() { displayEl.textContent = currentInput; }
+
+  function appendNumber(num) {
+    playClick();
+    if (currentInput === '0' || shouldResetDisplay) {
+      currentInput = num; shouldResetDisplay = false;
+    } else { currentInput += num; }
+    updateDisplay();
+  }
+
+  function appendOperator(op) {
+    playClick();
+    const lastChar = currentInput.slice(-1);
+    if (['+', '-', '*', '/'].includes(lastChar)) {
+      currentInput = currentInput.slice(0, -1) + op;
+    } else { currentInput += op; }
+    shouldResetDisplay = false;
+    updateDisplay();
+  }
+
+  function clearDisplay() { playClick(); currentInput = '0'; updateDisplay(); }
+
+  function toggleSign() {
+    playClick();
+    if (currentInput === '0') return;
+    if (currentInput.startsWith('-')) currentInput = currentInput.substring(1);
+    else currentInput = '-' + currentInput;
+    updateDisplay();
+  }
+
+  function appendRoot() {
+    playClick();
+    try {
+      let val = eval(currentInput);
+      if (val < 0) throw new Error();
+      let result = Math.sqrt(val);
+      if (result % 1 !== 0) result = parseFloat(result.toFixed(4));
+      currentInput = String(result); shouldResetDisplay = true; updateDisplay();
+    } catch (e) { currentInput = 'Ошибка'; updateDisplay(); }
+  }
+
+  function calculate(isEqualButton = false) {
+    playClick();
+    try {
+      let expression = currentInput;
+      if (/^[0-9+\-*/.() ]+$/.test(expression)) {
+        let result = eval(expression);
+        if (result % 1 !== 0) result = parseFloat(result.toFixed(4));
+        currentInput = String(result); shouldResetDisplay = true; updateDisplay();
+        if (isEqualButton) catMeow();
+      } else { currentInput = 'Ошибка'; updateDisplay(); }
+    } catch (e) { currentInput = 'Ошибка'; updateDisplay(); }
+  }
+
+  let eqHoldTimeout, isEqHolding = false, isEqProcessed = false;
+  function startHold(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    isEqProcessed = false; isEqHolding = false;
+    eqHoldTimeout = setTimeout(() => {
+      isEqHolding = true; isEqProcessed = true; openMenu('mainMenu');
+      if (navigator.vibrate) navigator.vibrate(50);
+    }, 600);
+  }
+
+  function cancelHold(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    clearTimeout(eqHoldTimeout);
+    if (!isEqHolding && !isEqProcessed) { isEqProcessed = true; calculate(true); }
+    setTimeout(() => { isEqProcessed = false; }, 100);
+  }
+
+  let dispHoldTimeout, lastTapTime = 0;
+  const DOUBLE_TAP_DELAY = 300;
+
+  function startDisplayHold(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    const currentTime = new Date().getTime();
+    const tapLength = currentTime - lastTapTime;
+    if (tapLength < DOUBLE_TAP_DELAY && tapLength > 0) {
+      clearTimeout(dispHoldTimeout); copyToClipboard(); lastTapTime = 0; return;
+    }
+    lastTapTime = currentTime;
+    dispHoldTimeout = setTimeout(() => {
+      openMenu('displayMenu');
+      if (navigator.vibrate) navigator.vibrate(50);
+    }, 600);
+  }
+
+  function cancelDisplayHold(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    clearTimeout(dispHoldTimeout);
+  }
+
+  function copyToClipboard() {
+    playClick(); const textToCopy = currentInput;
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(textToCopy).then(() => showToast('Скопировано!'))
+      .catch(err => fallbackCopyTextToClipboard(textToCopy));
+    } else { fallbackCopyTextToClipboard(textToCopy); }
+  }
+
+  function fallbackCopyTextToClipboard(text) {
+    const textArea = document.createElement("textarea"); textArea.value = text;
+    textArea.style.position = "fixed"; textArea.style.top = "-9999px";
+    document.body.appendChild(textArea); textArea.focus(); textArea.select();
+    try { document.execCommand('copy'); showToast('Скопировано!'); }
+    catch (err) { showToast('Ошибка копирования'); }
+    document.body.removeChild(textArea);
+  }
+
+  function pasteFromClipboard() {
+    playClick(); closeMenu('displayMenu');
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(text => {
+        if (text && /^[0-9+\-*/.() ]+$/.test(text)) {
+          currentInput = text; updateDisplay(); showToast('Вставлено!');
+        } else if (text) { showToast('В буфере не цифры'); }
+      }).catch(err => showToast('Нет доступа к буферу'));
+    } else { showToast('Вставка не поддерживается'); }
+  }
+
+  function showToast(message) {
+    let toast = document.getElementById('custom-toast');
+    toast.textContent = message; toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  }
+
+  function openMenu(id) { playClick(); document.getElementById(id).classList.add('active'); }
+  function closeMenu(id) { playClick(); document.getElementById(id).classList.remove('active'); }
+
+  function setTheme(theme) {
+    playClick();
+    if (theme === 'bengal') {
+      document.body.classList.add('bengal-theme');
+      setTimeout(catMeow, 150);
+    } else { document.body.classList.remove('bengal-theme'); }
+    setTimeout(() => closeMenu('mainMenu'), 400);
+  }
+
+  function toggleSound() {
+    isSoundOn = !isSoundOn;
+    const btn = document.getElementById('soundToggleBtn');
+    if (isSoundOn) { btn.classList.remove('off'); btn.textContent = 'Выключить звук'; playClick(); }
+    else { btn.classList.add('off'); btn.textContent = 'Включить звук'; }
+  }
+
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  let audioCtx;
+
+  function initAudio() {
+    if (!audioCtx) audioCtx = new AudioContext();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playClick() {
+    if (!isSoundOn) return; initAudio(); if (!audioCtx) return;
+    const osc = audioCtx.createOscillator(); const gainNode = audioCtx.createGain();
+    osc.type = 'sine'; osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.05);
+    gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+    osc.connect(gainNode); gainNode.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.05);
+  }
+
+  function catMeow() {
+    if (!isSoundOn) return; initAudio(); if (!audioCtx) return;
+    const cat = document.getElementById('catCalc');
+    cat.classList.add('cat-eyes-open');
+    setTimeout(() => cat.classList.remove('cat-eyes-open'), 800);
+    const osc = audioCtx.createOscillator(); const gainNode = audioCtx.createGain(); const filter = audioCtx.createBiquadFilter();
+    osc.type = 'sawtooth'; const now = audioCtx.currentTime;
+    osc.frequency.setValueAtTime(450, now); osc.frequency.linearRampToValueAtTime(800, now + 0.15);
+    osc.frequency.linearRampToValueAtTime(600, now + 0.3); osc.frequency.linearRampToValueAtTime(350, now + 0.5);
+    filter.type = 'lowpass'; filter.frequency.setValueAtTime(1200, now);
+    filter.frequency.linearRampToValueAtTime(2000, now + 0.2); filter.frequency.linearRampToValueAtTime(800, now + 0.5);
+    gainNode.gain.setValueAtTime(0, now); gainNode.gain.linearRampToValueAtTime(0.15, now + 0.05);
+    gainNode.gain.setValueAtTime(0.15, now + 0.3); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+    osc.connect(filter); filter.connect(gainNode); gainNode.connect(audioCtx.destination);
+    osc.start(); osc.stop(now + 0.5);
+  }
+
+  document.body.addEventListener('click', initAudio, { once: true });
+  document.body.addEventListener('touchstart', initAudio, { once: true });
+</script>
+</body>
+</html>
